@@ -1,0 +1,200 @@
+1)
+#include <stdio.h>
+#include <stdlib.h>
+
+// Define Node
+struct Node {
+    int data;
+    struct Node *left, *right;
+};
+
+// Create new node
+struct Node* createNode(int value) {
+    struct Node* newNode = (struct Node*)malloc(sizeof(struct Node));
+    newNode->data = value;
+    newNode->left = newNode->right = NULL;
+    return newNode;
+}
+
+// Insert into BST
+struct Node* insert(struct Node* root, int value) {
+    if (root == NULL)
+        return createNode(value);
+
+    if (value < root->data)
+        root->left = insert(root->left, value);
+    else if (value > root->data)
+        root->right = insert(root->right, value);
+
+    return root;
+}
+
+// Find minimum value node
+struct Node* findMin(struct Node* root) {
+    while (root->left != NULL)
+        root = root->left;
+    return root;
+}
+
+// Delete node
+struct Node* deleteNode(struct Node* root, int value) {
+    if (root == NULL)
+        return root;
+
+    if (value < root->data)
+        root->left = deleteNode(root->left, value);
+    else if (value > root->data)
+        root->right = deleteNode(root->right, value);
+    else {
+        // Node found
+
+        // Case 1: No child
+        if (root->left == NULL && root->right == NULL) {
+            free(root);
+            return NULL;
+        }
+
+        // Case 2: One child
+        else if (root->left == NULL) {
+            struct Node* temp = root->right;
+            free(root);
+            return temp;
+        }
+        else if (root->right == NULL) {
+            struct Node* temp = root->left;
+            free(root);
+            return temp;
+        }
+
+        // Case 3: Two children
+        struct Node* temp = findMin(root->right);
+        root->data = temp->data;
+        root->right = deleteNode(root->right, temp->data);
+    }
+
+    return root;
+}
+
+// Inorder traversal (sorted output)
+void inorder(struct Node* root) {
+    if (root != NULL) {
+        inorder(root->left);
+        printf("%d ", root->data);
+        inorder(root->right);
+    }
+}
+
+int main() {
+    int n, i, val, insertVal, deleteVal;
+    struct Node* root = NULL;
+
+    scanf("%d", &n);
+
+    // Insert initial nodes
+    for (i = 0; i < n; i++) {
+        scanf("%d", &val);
+        root = insert(root, val);
+    }
+
+    // Insert new node
+    scanf("%d", &insertVal);
+    root = insert(root, insertVal);
+
+    // Delete node
+    scanf("%d", &deleteVal);
+    root = deleteNode(root, deleteVal);
+
+    // Output
+    printf("Current File Index sorted in ascending order: ");
+    inorder(root);
+
+    return 0;
+}
+
+
+
+
+
+2)
+
+#include <stdio.h>
+#include <stdlib.h>
+
+// Node structure
+struct Node {
+    int data;
+    struct Node *left, *right;
+};
+
+// Create node
+struct Node* createNode(int value) {
+    struct Node* node = (struct Node*)malloc(sizeof(struct Node));
+    node->data = value;
+    node->left = node->right = NULL;
+    return node;
+}
+
+// Insert into BST
+struct Node* insert(struct Node* root, int value) {
+    if (root == NULL)
+        return createNode(value);
+
+    if (value < root->data)
+        root->left = insert(root->left, value);
+    else if (value > root->data)
+        root->right = insert(root->right, value);
+
+    return root;
+}
+
+// Inorder traversal WITHOUT trailing space issue
+void inorder(struct Node* root, int *first) {
+    if (root != NULL) {
+        inorder(root->left, first);
+
+        if (*first == 0) {
+            printf(" ");
+        }
+        printf("%d", root->data);
+        *first = 0;
+
+        inorder(root->right, first);
+    }
+}
+
+int main() {
+    int n;
+
+    if (scanf("%d", &n) != 1 || n == -1) {
+        printf("Invalid input");
+        return 0;
+    }
+
+    struct Node* root = NULL;
+
+    // Read nodes
+    for (int i = 0; i < n; i++) {
+        int val;
+        if (scanf("%d", &val) != 1 || val == -1) {
+            printf("Invalid input");
+            return 0;
+        }
+        root = insert(root, val);
+    }
+
+    // Read new router
+    int newRouter;
+    if (scanf("%d", &newRouter) != 1 || newRouter == -1) {
+        printf("Invalid input");
+        return 0;
+    }
+
+    // Insert new router
+    root = insert(root, newRouter);
+
+    // Print inorder
+    int first = 1;
+    inorder(root, &first);
+
+    return 0;
+}
